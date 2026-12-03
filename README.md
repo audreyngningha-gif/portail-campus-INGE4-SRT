@@ -232,9 +232,7 @@ Résultats attendus :
 
 Pour comparer les identifiants des images :
 
-docker inspect portail-campus-web-a-1 --format '{{.Image}}'
-
-docker inspect portail-campus-web-b-1 --format '{{.Image}}'
+docker compose images web-a web-b
 
 Les deux identifiants d’image doivent être identiques.
 
@@ -246,7 +244,7 @@ Objectif : vérifier que les requêtes sont réparties entre web-a et web-b.
 
 Sous Windows PowerShell, exécuter plusieurs fois :
 
-1..10 | ForEach-Object { curl.exe -s -I http://localhost:8080/ | Select-String "X-Served-By" }
+1..10 | ForEach-Object { curl.exe -s -i http://localhost:8080/ | Select-String "X-Served-By" }
 
 Résultats attendus :
 
@@ -308,7 +306,7 @@ docker compose stop web-a
 
 Effectuer plusieurs requêtes :
 
-1..5 | ForEach-Object { curl.exe -s -I http://localhost:8080/ | Select-String "HTTP/|X-Served-By" }
+1..5 | ForEach-Object { curl.exe -s -i http://localhost:8080/ | Select-String "HTTP/|X-Served-By" }
 
 Résultat attendu :
 
