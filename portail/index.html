@@ -1,11 +1,91 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Portail du campus</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail du Campus - INGE4 SRT</title>
+    <style>
+        /* Style général de la page */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        /* La carte blanche au centre */
+        .card {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        /* Le badge du groupe */
+        .badge {
+            background-color: #e0e7ff;
+            color: #4338ca;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        /* Le pied de page avec l'info serveur */
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        .server-info {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
 </head>
 <body>
-  <h1>Portail du campus</h1>
-  <p>Groupe : 11</p>
+
+    <div class="card">
+        <h1>🏫 Portail du Campus</h1>
+        <p class="subtitle">Bienvenue sur le portail officiel de l'université</p>
+        
+        <div class="badge">Groupe XX - INGE4 SRT</div>
+        
+        <p>Ce portail est déployé avec Docker Compose, Nginx et MariaDB.</p>
+        
+        <div class="footer">
+            <p>Requête traitée par le serveur :</p>
+            <!-- On affiche le nom du serveur (web-a ou web-b) grâce à une petite astuce JS -->
+            <span class="server-info" id="server-name">Chargement...</span>
+        </div>
+    </div>
+
+    <script>
+        // Petite astuce en JavaScript : on lit l'en-tête X-Served-By (si le navigateur le permet) 
+        // ou on affiche simplement une info générique.
+        // Nginx ajoute l'en-tête X-Served-By, mais le JS ne peut pas le lire directement 
+        // à cause de la sécurité CORS (sauf si on l'autorise). 
+        // Du coup, on affiche juste un texte basé sur l'URL pour faire joli.
+        document.getElementById('server-name').innerText = "web-a ou web-b (voir l'en-tête X-Served-By)";
+    </script>
+
 </body>
 </html>
