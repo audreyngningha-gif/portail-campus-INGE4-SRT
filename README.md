@@ -6,8 +6,8 @@ Filière : INGE4 SRT
 Membres du groupe :
 
 - PAMENI Michel Durand
-- Sandra
-- Audrey
+- MACHEU Sandra
+- NGNINGHA Audrey
 
 ---
 
