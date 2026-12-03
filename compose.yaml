@@ -1,0 +1,91 @@
+#==========================================================================
+# Portail du campus - Docker Compose (INGE4 SRT)
+# Bloc : Comose, réseaux, base de données
+#==========================================================================
+
+# Nom du projet : sert de préfixe aux réseaux et au volume
+# (portail-campus_web_net, portail-campus_db_data, ...)
+name: portail-campus
+
+services:
+
+  # --- Point d'entrée unique : reverse proxy Nginx ---------------------
+  gateway:
+    image: nginx:1.27.3-alpine
+    ports:
+      - "127.0.0.1:8080:80"  # Seul port publié, joignable uniquement depuis ce PC
+    volumes:
+      - ./proxy/default.conf:/etc/nginx/conf.d/default.conf:ro # config en lecture seule
+    networks:
+      - web_net           # pour joindre web-a et web-b
+      - admin_net         # pour joindre adminer
+    depends_on:
+      - web-a
+      - web-b
+      - adminer
+    restart: unless-stopped
+
+
+  # --- Deux serveurs web identiques (meme image) ----------------------
+  web-a:
+    build: ./portail     #construit l'image avec portail/Dockerfile
+    image: portail-campus:1.0     #nom donné à l'image construite
+    hostname: web-a     # repris dans l'en-tete X-Served-By
+    networks:
+      - web_net
+    restart: unless-stopped
+
+
+  web-b:
+    image: portail-campus:1.0   # réutilise l'image construite par web-a
+    pull_policy: never    # ne la cherche jamais sur Docker Hub
+    hostname: web-b
+    networks:
+      - web_net
+    restart: unless-stopped  
+
+  # --- Interface web pour consulter la base -----------------
+  adminer:
+    image: adminer:4.8.1
+    hostname: adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: db    #pré-remplit le champ "Serveur" du formulaire
+    networks:
+      - admin_net         # coté gateway
+      - data_net          # coté base de données
+    depends_on:
+      db:
+        condition: service_healthy   # attend que MariaDB soit réellement prete
+    restart: unless-stopped
+
+
+  # --- Base de données ---------------------
+  db:
+    image: mariadb:11.4.5
+    hostname: db
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:?copier .env.example vers .env}"
+      MARIADB_DATABASE: "${MARIADB_DATABASE:?copier .env.example vers .env}"
+      MARIADB_USER: "${MARIADB_USER:?copier .env.example vers .env}"
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD:?copier .env.example vers .env}"
+    volumes:
+      - db_data:/var/lib/mysql    # les données survivent à "docker compose down"
+    networks:
+      - data_net          # seul réseau de db : gateway ne peut pas l'atteindre
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  web_net:   # gateway, web-a, web-b
+  admin_net:  # gateway, adminer
+  data_net:   # adminer, db
+
+volumes:
+  db_data:
+      
+    
